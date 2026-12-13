@@ -75,6 +75,8 @@ tailwind.config = {
 
 <header class="md:ml-64 bg-black/60 backdrop-blur-2xl border-b border-white/5 h-16 flex justify-between items-center px-margin-desktop sticky top-0 z-40">
   <div class="flex items-center gap-4">
+    <button id="menuBtn" type="button" class="md:hidden text-primary" aria-label="Open menu">
+      <span class="material-symbols-outlined">menu</span></button>
     <h1 class="md:hidden text-headline-md font-headline-md font-extrabold text-primary">DiaVision AI</h1>
     {% block header_left %}<div class="hidden md:block text-body-md text-on-surface-variant">{% block page_title %}{% endblock %}</div>{% endblock %}
   </div>
@@ -122,5 +124,12 @@ tailwind.config = {
 
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 {% block scripts %}{% endblock %}
+<script>
+document.addEventListener("click", function (e) {
+  var side = document.querySelector("aside");
+  if (e.target.closest("#menuBtn")) side.classList.toggle("open");
+  else if (!side.contains(e.target)) side.classList.remove("open");
+});
+</script>
 </body>
 </html>

@@ -128,3 +128,19 @@ body {
     35%  { transform: translateY(-8px) scale(1.03); }
     100% { transform: translateY(0) scale(1); }
 }
+
+/* mobile-fix */
+@media (max-width: 767px) {
+  aside.open { display: flex !important; top: 0; left: 0; height: 100dvh; overflow-y: auto; background: #000; }
+  header { padding: 0 12px !important; }
+  header .pl-6 { padding-left: 12px; }
+  main { padding: 16px !important; }
+  main .p-8 { padding: 18px !important; }
+  main .grid-cols-12 { column-gap: 0 !important; }
+  main .grid-cols-12 > * { grid-column: 1 / -1 !important; }
+  main .flex.justify-between { flex-wrap: wrap; gap: 12px; }
+  main .glass-card.overflow-hidden:has(table) { overflow-x: auto !important; }
+  main table { min-width: 560px; }
+  main img { max-width: 100%; height: auto; }
+  input, select, textarea { font-size: 16px !important; }
+}
