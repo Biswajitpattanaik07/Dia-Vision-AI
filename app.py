@@ -34,7 +34,7 @@ except ImportError:
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 REPORTS_FOLDER = os.path.join(BASE_DIR, "reports")
-MODEL_PATH = os.path.join(BASE_DIR, "models", "best_model.keras")
+MODEL_PATH = os.path.join(BASE_DIR, "models", "model.tflite")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "tif", "tiff", "bmp"}
 
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -237,22 +237,19 @@ MODEL = None
 MODEL_LOAD_ERROR = None
 
 try:
-    import tensorflow as tf
+    from tflite_model import TFLiteModel
     if not os.path.exists(MODEL_PATH):
         MODEL_LOAD_ERROR = (
             f"No model file found at {MODEL_PATH}. "
             f"Copy your trained model there as 'best_model.keras'."
         )
     else:
-        MODEL = tf.keras.models.load_model(MODEL_PATH)
+        MODEL = TFLiteModel(MODEL_PATH)
         print(f"[DiaVision] Loaded model from {MODEL_PATH}")
         print(f"[DiaVision] Model input shape: {MODEL.input_shape}")
         print(f"[DiaVision] Model output units: {MODEL.output_shape}")
         print("[DiaVision] Explanation code version: v18 + fast heatmap")
         print(f"[DiaVision] Preprocess mode: {PREPROCESS_MODE}")
-        print("[DiaVision] Model layers:")
-        for _i, _l in enumerate(MODEL.layers):
-            print(f"    {_i:>3}  {_l.name}  ({type(_l).__name__})")
         if MODEL.output_shape[-1] != len(CLASS_NAMES):
             _n_out = MODEL.output_shape[-1]
             print(
@@ -794,7 +791,6 @@ def generate_gradcam(image_path, class_idx):
         raise RuntimeError("Model is not loaded.")
 
     import numpy as np
-    import tensorflow as tf
     from PIL import Image, ImageFilter
 
     method = os.environ.get("GRADCAM_METHOD", "gradcam").strip().lower()
@@ -805,7 +801,7 @@ def generate_gradcam(image_path, class_idx):
 
     try:
         if method == "gradcam":
-            heatmap = _gradient_heatmap(arr_np, class_idx)
+            heatmap = MODEL.heatmap(arr_np, class_idx)
         else:
             heatmap = _occlusion_heatmap(arr_np, class_idx)
     except Exception as exc:
