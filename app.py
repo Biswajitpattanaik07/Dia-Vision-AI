@@ -259,9 +259,9 @@ try:
                 f"Create models/class_names.json with the real names to fix this."
             )
             CLASS_NAMES = [f"Class {_i}" for _i in range(_n_out)]
-except ImportError:
+except ImportError as err:
     MODEL_LOAD_ERROR = (
-        "TensorFlow isn't installed. Run: python -m pip install tensorflow"
+        f"Import failed: {err.__context__} | {err}"
     )
 except Exception as exc:
     MODEL_LOAD_ERROR = f"Failed to load model from {MODEL_PATH}: {exc}"
